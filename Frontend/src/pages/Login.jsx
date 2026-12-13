@@ -1,123 +1,201 @@
 
 import React, { useState } from "react";
-import { Link } from "react-router-dom";
-import { useDispatch,useSelector } from "react-redux";
-import { useNavigate } from "react-router-dom";
-import { login } from "../api/authApi.js";
-import { loginUser,logoutUser,setError,clearError,setLoading } from "../redux/authSlice.js";
+import { Link, useNavigate } from "react-router-dom";
+import { useDispatch, useSelector } from "react-redux";
+import { Eye, EyeOff, ListTodo, ArrowRight } from "lucide-react";
 
-const Login = ({ onLogin }) => {
-    const dispatch = useDispatch();
+import { login } from "../api/authApi.js";
+
+import {
+  loginUser,
+  setError,
+  clearError,
+  setLoading,
+} from "../redux/authSlice.js";
+
+const Login = () => {
+  const dispatch = useDispatch();
   const navigate = useNavigate();
+
   const { loading, error } = useSelector(
-  (state) => state.auth
-);
-  
+    (state) => state.auth
+  );
+
+  const [showPassword, setShowPassword] = useState(false);
+
   const [form, setForm] = useState({
     email: "",
     password: "",
   });
 
-
-
   const update = (e) => {
     const { name, value } = e.target;
-     if (name === "email") {
-    setForm({ ...form, email: value });
-  } else if (name === "password") {
-    setForm({ ...form, password: value });}
-   
+
+    setForm((prev) => ({
+      ...prev,
+      [name]: value,
+    }));
   };
 
   const submit = async (e) => {
     e.preventDefault();
-   dispatch(clearError())
+
+    dispatch(clearError());
 
     if (!form.email.trim() || !form.password) {
-      dispatch(setError("Please enter your email and password."));
+      dispatch(
+        setError("Please enter your email and password.")
+      );
       return;
     }
 
+    dispatch(setLoading(true));
+
     try {
-      const res=await login(form);
-      dispatch(loginUser(res.data.user))
-      navigate(res.data.user.role === "admin" ? "/admin" : "/")
+      const res = await login(form);
+
+      dispatch(loginUser(res.data.user));
+
+      navigate(
+        res.data.user.role === "admin" ? "/admin" : "/"
+      );
     } catch (err) {
-      dispatch(setError(
-        err || "Unable to log in."
-      ))
-    }finally{
-      dispatch(setLoading(false))
+      dispatch(
+        setError(
+          err.response?.data?.message || "Unable to log in."
+        )
+      );
+    } finally {
+      dispatch(setLoading(false));
     }
   };
 
   return (
-    <div className="flex min-h-screen -mb-6 items-center justify-center bg-slate-950 px-4">
-      <div className="w-full max-w-md rounded-2xl border border-slate-700 bg-slate-900 p-8">
+    <div className="flex min-h-screen items-center justify-center bg-neutral-50 px-4 py-10">
 
-        <h1 className="text-center text-3xl font-bold text-white">
-          Welcome Back
-        </h1>
+      <div className="w-full max-w-md">
 
-        <p className="mt-2 text-center text-sm text-slate-400">
-          Sign in to manage your tasks.
-        </p>
-
-        <form onSubmit={submit} className="mt-8 space-y-5">
-
-          <div>
-            <label className="mb-2 block text-sm text-slate-200">
-              Email Address
-            </label>
-
-            <input
-              type="email"
-              name="email"
-              value={form.email}
-              onChange={update}
-              placeholder="Enter your email"
-              className="w-full rounded-lg border border-slate-700 bg-slate-800 px-4 py-3 text-white outline-none focus:border-purple-500"
-            />
+        {/* BRAND */}
+        <div className="mb-8 flex flex-col items-center text-center">
+          <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-neutral-900 text-white shadow-lg">
+            <ListTodo size={28} />
           </div>
 
-          <div>
-            <label className="mb-2 block text-sm text-slate-200">
-              Password
-            </label>
+          <h1 className="text-2xl font-bold tracking-tight text-neutral-900">
+            TaskFlow
+          </h1>
 
-            <input
-              type="password"
-              name="password"
-              value={form.password}
-              onChange={update}
-              placeholder="Enter your password"
-              className="w-full rounded-lg border border-slate-700 bg-slate-800 px-4 py-3 text-white outline-none focus:border-purple-500"
-            />
-          </div>
+          <p className="mt-1 text-sm text-neutral-500">
+            Make every day productive.
+          </p>
+        </div>
 
-          {error && (
-            <p className="rounded-lg bg-red-500/10 p-3 text-sm text-red-400">
-              {error}
+        {/* LOGIN CARD */}
+        <div className="rounded-3xl border border-neutral-200 bg-white p-7 shadow-sm sm:p-9">
+
+          <div className="mb-8">
+            <h2 className="text-2xl font-bold text-neutral-900">
+              Welcome back
+            </h2>
+
+            <p className="mt-2 text-sm text-neutral-500">
+              Sign in to continue managing your tasks.
             </p>
-          )}
+          </div>
 
-         <button
-  type="submit"
-  disabled={loading}
-  className="w-full rounded-lg bg-purple-600 py-3 font-semibold text-white transition hover:bg-purple-700 disabled:opacity-50"
->
-  {loading ? "Signing In..." : "Sign In"}
-</button>
-        </form>
+          <form onSubmit={submit} className="space-y-5">
 
-        <p className="mt-6 text-center text-sm text-slate-400">
-          Don't have an account?
-          <Link
-            to="/signup"
-            className="ml-1 font-semibold text-purple-400"
-          >
-            Create Account
-          </Link>
+            {/* EMAIL */}
+            <div>
+              <label className="mb-2 block text-sm font-semibold text-neutral-700">
+                Email Address
+              </label>
+
+              <input
+                type="email"
+                name="email"
+                value={form.email}
+                onChange={update}
+                placeholder="name@example.com"
+                autoComplete="email"
+                className="w-full rounded-xl border border-neutral-200 bg-neutral-50 px-4 py-3.5 text-sm text-neutral-900 outline-none transition placeholder:text-neutral-400 focus:border-neutral-500 focus:bg-white focus:ring-2 focus:ring-neutral-100"
+              />
+            </div>
+
+            {/* PASSWORD */}
+            <div>
+              <label className="mb-2 block text-sm font-semibold text-neutral-700">
+                Password
+              </label>
+
+              <div className="relative">
+                <input
+                  type={showPassword ? "text" : "password"}
+                  name="password"
+                  value={form.password}
+                  onChange={update}
+                  placeholder="Enter your password"
+                  autoComplete="current-password"
+                  className="w-full rounded-xl border border-neutral-200 bg-neutral-50 px-4 py-3.5 pr-12 text-sm text-neutral-900 outline-none transition placeholder:text-neutral-400 focus:border-neutral-500 focus:bg-white focus:ring-2 focus:ring-neutral-100"
+                />
+
+                <button
+                  type="button"
+                  onClick={() => setShowPassword(!showPassword)}
+                  className="absolute right-4 top-1/2 -translate-y-1/2 text-neutral-400 transition hover:text-neutral-900"
+                  aria-label={
+                    showPassword ? "Hide password" : "Show password"
+                  }
+                >
+                  {showPassword ? (
+                    <EyeOff size={19} />
+                  ) : (
+                    <Eye size={19} />
+                  )}
+                </button>
+              </div>
+            </div>
+
+            {/* ERROR */}
+            {error && (
+              <p className="rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-600">
+                {typeof error === "string"
+                  ? error
+                  : error.message || "Unable to log in."}
+              </p>
+            )}
+
+            {/* SUBMIT */}
+            <button
+              type="submit"
+              disabled={loading}
+              className="flex w-full items-center justify-center gap-2 rounded-xl bg-neutral-900 py-3.5 text-sm font-semibold text-white transition hover:bg-neutral-700 disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              {loading ? "Signing In..." : "Sign In"}
+
+              {!loading && <ArrowRight size={18} />}
+            </button>
+
+          </form>
+
+          {/* SIGNUP LINK */}
+          <div className="mt-7 border-t border-neutral-100 pt-6 text-center">
+            <p className="text-sm text-neutral-500">
+              Don't have an account?
+
+              <Link
+                to="/signup"
+                className="ml-1 font-semibold text-neutral-900 underline decoration-neutral-300 underline-offset-4 transition hover:decoration-neutral-900"
+              >
+                Create Account
+              </Link>
+            </p>
+          </div>
+
+        </div>
+
+        <p className="mt-7 text-center text-xs text-neutral-400">
+          © {new Date().getFullYear()} TaskFlow. All rights reserved.
         </p>
 
       </div>

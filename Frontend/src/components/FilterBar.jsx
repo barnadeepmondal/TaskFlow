@@ -1,3 +1,4 @@
+
 import React, { useState } from "react";
 import {
   Menu,
@@ -5,185 +6,131 @@ import {
   CircleCheck,
   ClockArrowUp,
   Trash2,
+  ChevronDown,
 } from "lucide-react";
 
-import { useSelector,useDispatch } from 'react-redux'
-import { deleteAll, setFilter, setError } from "../redux/todoSlice.js";
-import { deleteAllTodos } from "../api/todoApi.js";
+import { useDispatch, useSelector } from "react-redux";
 
+import {
+  deleteAll,
+  setFilter,
+  setError,
+} from "../redux/todoSlice";
 
-const FilterBar = ({totalTasks,pendingTasks,completedTasks}) => {
+import { deleteAllTodos } from "../api/todoApi";
 
-  let [isOpen, setIsOpen] = useState(false);
-  const [isDeleting, setIsDeleting] = useState(false);
- 
-  const filter=useSelector((state)=>state.todo.filter)
-  
-const dispatch=useDispatch()
+const FilterBar = () => {
+  const dispatch = useDispatch();
+
+  const { filter, todos } = useSelector(
+    (state) => state.todo
+  );
+
+  const [menuOpen, setMenuOpen] = useState(false);
 
   const handleDeleteAll = async () => {
-    if (totalTasks.length === 0) return;
-    if (!window.confirm("Delete all todos?")) return;
+    if (todos.length === 0) return;
 
-    setIsDeleting(true);
+    const confirmed = window.confirm(
+      "Are you sure you want to delete all tasks?"
+    );
+
+    if (!confirmed) return;
+
     try {
       await deleteAllTodos();
       dispatch(deleteAll());
     } catch (error) {
-      dispatch(setError(
-        error.response?.data?.message || "Unable to delete todos"
-      ));
-    } finally {
-      setIsDeleting(false);
+      dispatch(
+        setError(
+          error.response?.data?.message || error.message
+        )
+      );
     }
   };
 
+  const filters = [
+    {
+      id: "all",
+      label: "All Tasks",
+      icon: <List size={17} />,
+    },
+    {
+      id: "completed",
+      label: "Completed",
+      icon: <CircleCheck size={17} />,
+    },
+    {
+      id: "pending",
+      label: "Pending",
+      icon: <ClockArrowUp size={17} />,
+    },
+  ];
+
   return (
-    <>
-      
-      <div className="hidden md:flex w-full rounded-xl bg-slate-900 p-4 text-white items-center justify-between">
-        <div className="flex gap-3 flex-wrap">
+    <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+
+      {/* DESKTOP FILTERS */}
+      <div className="hidden flex-wrap items-center gap-2 sm:flex">
+        {filters.map((item) => (
           <button
-            onClick={() => dispatch(setFilter("all"))}
-            className={`flex items-center gap-2 px-4 py-2 rounded-md transition-all duration-300 ${
-              filter === "all"
-                ? "bg-purple-600/20 border border-purple-700"
-                : "hover:bg-purple-600/20"
+            key={item.id}
+            onClick={() => dispatch(setFilter(item.id))}
+            className={`flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-medium transition ${
+              filter === item.id
+                ? "bg-neutral-900 text-white"
+                : "border border-neutral-200 bg-white text-neutral-600 hover:bg-neutral-100"
             }`}
           >
-            <List size={16} />
-            <span>All Task</span>
-            <span className="bg-purple-600 px-2 py-0.5 rounded-full text-xs">
-              {totalTasks.length}
-            </span>
+            {item.icon}
+            {item.label}
           </button>
-
-          <button
-            onClick={() => dispatch(setFilter("completed"))}
-            className={`flex items-center gap-2 px-4 py-2 rounded-md transition-all duration-300 ${
-              filter === "completed"
-                ? "bg-emerald-600/20 border border-emerald-700"
-                : "hover:bg-emerald-600/20"
-            }`}
-          >
-            <CircleCheck size={16} />
-            <span>Completed</span>
-            <span className="bg-emerald-600 px-2 py-0.5 rounded-full text-xs">
-              {completedTasks}
-            </span>
-          </button>
-
-          <button
-            onClick={() => dispatch(setFilter("pending"))}
-            className={`flex items-center gap-2 px-4 py-2 rounded-md transition-all duration-300 ${
-              filter === "pending"
-                ? "bg-amber-600/20 border border-amber-700"
-                : "hover:bg-amber-600/20"
-            }`}
-          >
-            <ClockArrowUp size={16} />
-            <span>Pending</span>
-            <span className="bg-amber-600 px-2 py-0.5 rounded-full text-xs">
-              {pendingTasks}
-            </span>
-          </button>
-        </div>
-
-        <button
-          onClick={handleDeleteAll}
-          disabled={isDeleting || totalTasks.length === 0}
-          className="flex items-center gap-2 bg-slate-700 hover:bg-red-600 transition-all duration-300 px-4 py-2 rounded-md disabled:cursor-not-allowed disabled:opacity-50"
-        >
-          <Trash2 size={16} />
-          <span>{isDeleting ? "Deleting..." : "Clear All"}</span>
-        </button>
+        ))}
       </div>
 
-      
-      <div className="md:hidden  rounded-xl bg-slate-900 p-4 text-white">
-        <div className="flex  items-center justify-between">
-          <button
-            onClick={() => setIsOpen(!isOpen)}
-            className="p-2 rounded-md hover:bg-slate-700"
-          >
-            <Menu size={22} />
-          </button>
+      {/* MOBILE FILTER */}
+      <div className="relative sm:hidden">
+        <button
+          onClick={() => setMenuOpen(!menuOpen)}
+          className="flex w-full items-center justify-between rounded-xl border border-neutral-200 bg-white px-4 py-3 text-sm text-neutral-700"
+        >
+          <span className="flex items-center gap-2">
+            <Menu size={17} />
+            {filters.find((item) => item.id === filter)?.label || "All Tasks"}
+          </span>
 
-          <button
-            onClick={handleDeleteAll}
-            disabled={isDeleting || totalTasks.length === 0}
-            className="flex items-center gap-2 bg-slate-700 hover:bg-red-600 transition-all duration-300 px-3 py-2 rounded-md disabled:cursor-not-allowed disabled:opacity-50"
-          >
-            <Trash2 size={16} />
-            <span>{isDeleting ? "Deleting..." : "Clear All"}</span>
-          </button>
-        </div>
+          <ChevronDown size={17} />
+        </button>
 
-        {isOpen && (
-          <div className="mt-4 flex flex-col gap-2">
-            <button
-              onClick={() => {
-                dispatch(setFilter("all"));
-                setIsOpen(false);
-              }}
-              className={`w-full flex items-center justify-between px-4 py-3 rounded-md ${
-                filter === "all"
-                  ? "bg-purple-600/20 border border-purple-700"
-                  : "hover:bg-purple-600/20"
-              }`}
-            >
-              <div className="flex items-center gap-2">
-                <List size={16} />
-                <span>All Task</span>
-              </div>
-              <span className="bg-purple-600 px-2 py-0.5 rounded-full text-xs">
-                {totalTasks.length}
-              </span>
-            </button>
-
-            <button
-              onClick={() => {
-                dispatch(setFilter("completed"));
-                setIsOpen(false);
-              }}
-              className={`w-full flex items-center justify-between px-4 py-3 rounded-md ${
-                filter === "completed"
-                  ? "bg-emerald-600/20 border border-emerald-700"
-                  : "hover:bg-emerald-600/20"
-              }`}
-            >
-              <div className="flex items-center gap-2">
-                <CircleCheck size={16} />
-                <span>Completed</span>
-              </div>
-              <span className="bg-emerald-600 px-2 py-0.5 rounded-full text-xs">
-                {completedTasks}
-              </span>
-            </button>
-
-            <button
-              onClick={() => {
-                dispatch(setFilter("pending"));
-                setIsOpen(false);
-              }}
-              className={`w-full flex items-center justify-between px-4 py-3 rounded-md ${
-                filter === "pending"
-                  ? "bg-amber-600/20 border border-amber-700"
-                  : "hover:bg-amber-600/20"
-              }`}
-            >
-              <div className="flex items-center gap-2">
-                <ClockArrowUp size={16} />
-                <span>Pending</span>
-              </div>
-              <span className="bg-amber-600 px-2 py-0.5 rounded-full text-xs">
-                {pendingTasks}
-              </span>
-            </button>
+        {menuOpen && (
+          <div className="absolute left-0 top-full z-20 mt-2 w-full rounded-xl border border-neutral-200 bg-white p-2 shadow-lg">
+            {filters.map((item) => (
+              <button
+                key={item.id}
+                onClick={() => {
+                  dispatch(setFilter(item.id));
+                  setMenuOpen(false);
+                }}
+                className="flex w-full items-center gap-2 rounded-lg px-3 py-2.5 text-left text-sm text-neutral-700 hover:bg-neutral-100"
+              >
+                {item.icon}
+                {item.label}
+              </button>
+            ))}
           </div>
         )}
       </div>
-    </>
+
+      {/* CLEAR ALL */}
+      <button
+        onClick={handleDeleteAll}
+        className="flex items-center justify-center gap-2 rounded-xl border border-neutral-200 bg-white px-4 py-2.5 text-sm font-medium text-neutral-600 transition hover:border-neutral-400 hover:bg-neutral-100 hover:text-neutral-900"
+      >
+        <Trash2 size={17} />
+        Clear All
+      </button>
+
+    </div>
   );
 };
 
