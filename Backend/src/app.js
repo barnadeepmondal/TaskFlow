@@ -11,19 +11,33 @@ dotenv.config({ path: "./.env" });
 
 const app = express();
 
-const allowOrigins = [
+const allowedOrigins = [
   "http://localhost:5173",
-  "https://task-flow-nu-one-72.vercel.app"
+  "https://task-flow-nu-one-72.vercel.app",
 ];
 
-app.use(
-  cors({
-    origin: allowOrigins,
-    credentials: true,
-    methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
-    allowedHeaders: ["Content-Type", "Authorization"],
-  })
-);
+const corsOptions = {
+  origin: (origin, callback) => {
+    const isVercelPreview =
+      origin &&
+      /^https:\/\/task-flow-[a-z0-9-]+-barnadeep-mondal-s-projects\.vercel\.app$/.test(origin);
+
+    if (
+      !origin ||
+      allowedOrigins.includes(origin) ||
+      isVercelPreview
+    ) {
+      callback(null, true);
+    } else {
+      callback(new Error("Not allowed by CORS"));
+    }
+  },
+  credentials: true,
+  methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+  allowedHeaders: ["Content-Type", "Authorization"],
+};
+
+app.use(cors(corsOptions));
 
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
