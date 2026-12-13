@@ -39,9 +39,14 @@ const Home = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
 
-  const { todos, filter } = useSelector(
+  const { todos: todosFromStore, filter } = useSelector(
     (state) => state.todo
   );
+
+  // Always keep todos as an array
+  const todos = Array.isArray(todosFromStore)
+    ? todosFromStore
+    : [];
 
   const { loading: authLoading, user } = useSelector(
     (state) => state.auth
@@ -59,8 +64,13 @@ const Home = () => {
     const fetchTodos = async () => {
       try {
         dispatch(setLoading(true));
+
         const res = await getAllTodos();
-        dispatch(setTodos(res.data.todos));
+        const fetchedTodos = res?.data?.todos;
+
+        dispatch(
+          setTodos(Array.isArray(fetchedTodos) ? fetchedTodos : [])
+        );
       } catch (error) {
         dispatch(
           setError(error.response?.data?.message || error.message)
@@ -148,10 +158,8 @@ const Home = () => {
 
   return (
     <div className="min-h-screen bg-white text-neutral-900 lg:flex">
-
       {/* SIDEBAR */}
       <aside className="w-full border-b border-neutral-200 bg-white px-5 py-5 lg:fixed lg:inset-y-0 lg:left-0 lg:flex lg:w-64 lg:flex-col lg:border-b-0 lg:border-r">
-
         <div className="flex items-center justify-between lg:block">
           <div className="flex items-center gap-3">
             <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-neutral-900 text-white">
@@ -183,9 +191,7 @@ const Home = () => {
             Workspace
           </p>
 
-          <button
-            className="flex w-full items-center gap-3 rounded-xl bg-neutral-900 px-4 py-3 text-left font-medium text-white"
-          >
+          <button className="flex w-full items-center gap-3 rounded-xl bg-neutral-900 px-4 py-3 text-left font-medium text-white">
             <LayoutDashboard size={19} />
             Dashboard
           </button>
@@ -237,7 +243,6 @@ const Home = () => {
 
       {/* MAIN CONTENT */}
       <main className="min-w-0 flex-1 px-4 py-6 sm:px-6 lg:ml-64 lg:px-9 lg:py-8">
-
         {/* GREETING */}
         <section className="mb-8">
           <p className="text-sm font-medium text-neutral-500">
@@ -260,10 +265,8 @@ const Home = () => {
 
         {/* CALENDAR AND OVERVIEW */}
         <section className="grid grid-cols-1 gap-6 xl:grid-cols-[1fr_340px]">
-
           {/* LEFT SIDE */}
           <div className="min-w-0">
-
             {/* STAT CARDS */}
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
               <Card
@@ -304,12 +307,10 @@ const Home = () => {
 
               <Taskform />
             </div>
-
           </div>
 
           {/* CALENDAR */}
           <div className="h-fit rounded-2xl border border-neutral-200 bg-white p-5 shadow-sm">
-
             <div className="mb-5 flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <CalendarDays className="text-neutral-700" size={20} />
@@ -397,13 +398,11 @@ const Home = () => {
                 })}
               </p>
             </div>
-
           </div>
         </section>
 
         {/* TASKS SECTION */}
         <section id="tasks-section" className="mt-9">
-
           <div className="mb-5">
             <h3 className="text-xl font-bold text-neutral-900">
               My Tasks
@@ -422,9 +421,7 @@ const Home = () => {
           <div className="mt-5 max-h-[550px] overflow-y-auto pr-1">
             <TaskList filteredTask={filteredTask} />
           </div>
-
         </section>
-
       </main>
     </div>
   );
