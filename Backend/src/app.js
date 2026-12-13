@@ -13,7 +13,7 @@ const app = express();
 
 const allowOrigins = [
   "http://localhost:5173",
-  "https://todo-redux-psi-three.vercel.app"
+  "https://task-flow-nu-one-72.vercel.app"
 ];
 
 app.use(
