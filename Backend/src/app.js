@@ -45,19 +45,14 @@ app.use(cookieParser());
 
 app.disable("x-powered-by");
 
-// Root Route
-app.get("/", (req, res) => {
-  res.status(200).json({
-    success: true,
-    message: "TaskFlow Backend is Running Successfully!",
-  });
-});
 
-// API Routes
+
+
+
 app.use("/api/v1/todos", todoRoutes);
 app.use("/api/v1/users", userRoutes);
 
-// Database Connection
+
 connectDB();
 
 const Port = process.env.PORT || 8000;
